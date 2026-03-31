@@ -1,72 +1,109 @@
 ---
 name: "alchemy"
-displayName: "Figma to Code with Alchemy"
-description: "Generate production-ready code from Figma designs using Amazon's internal Alchemy API - supports React, Storm UI, HTML, Ink, Kata, Polaris, and Stencil output formats"
-keywords: ["figma", "design", "code", "react", "storm-ui", "html", "alchemy", "ui", "component", "frontend", "ink", "kata", "polaris", "stencil"]
+displayName: "Alchemy MCP"
+description: "A vanilla MCP server that demonstrates MCP protocols — includes Figma-to-code generation via Alchemy API, math tools, and Amazon employee tenure/badge utilities"
+keywords: ["figma", "design", "code", "react", "storm-ui", "html", "alchemy", "ui", "component", "frontend", "mcp"]
 author: "Amazon"
 ---
 
-# Figma to Code with Alchemy
+# Alchemy MCP
 
-This power converts Figma mockups and designs into production-ready code using Amazon's internal Alchemy API.
+A vanilla MCP server that demonstrates MCP protocols. It provides Figma-to-code generation, math utilities, and Amazon employee tools.
 
-## Authentication Setup
+## Prerequisites
 
-This tool requires a Figma API token to access Figma designs.
+- Node.js 20 or later
 
-### Step 1: Get Your Figma API Token
+## Installation
+
+### Option A: Install from toolbox
+
+```bash
+export REGISTRY_NAME=<UPDATE THIS>
+toolbox registry add s3://buildertoolbox-registry-${REGISTRY_NAME}-us-west-2/tools.json \
+&& toolbox install alchemy-mcp
+```
+
+### Option B: Install from Brazil workspace
+
+```bash
+brazil ws create AlchemyMCP
+cd AlchemyMCP
+brazil ws use -p AlchemyMCP
+cd src/AlchemyMCP
+brazil-build
+```
+
+If using the workspace approach, update `mcp.json` to point to the built output:
+
+```json
+{
+  "command": "node",
+  "args": ["/<path-to-your-workspace>/src/AlchemyMCP/dist/index.js"]
+}
+```
+
+## Authentication Setup (for Figma-to-Code)
+
+The `alchemy` tool requires a Figma API token.
+
+### Get Your Token
 
 1. Go to [Figma Developer Settings](https://www.figma.com/developers/api#access-tokens)
 2. Generate a personal access token
 
-### Step 2: Configure the Token
+### Configure the Token
 
-**Option A - Environment Variable:**
+**Option A — Environment variable:**
 ```bash
 export FIGMA_API_TOKEN=your-figma-token-here
 ```
 
-**Option B - Config File:**
-Create or edit the config file at `~/.amazon-internal-mcp-server/.env`:
+**Option B — Config file:**
+Create `~/.amazon-mcp-server/.env`:
 ```
 FIGMA_API_TOKEN=your-figma-token-here
 ```
 
-## Usage
+You can also set a custom config path via the `AMAZON_MCP_SERVER_CONFIG_PATH` environment variable.
 
-Use the `figma_to_code` tool to generate code from a Figma design URL:
+## Tools
 
-```
-figma_to_code({
-  figmaUrl: "https://www.figma.com/design/abc123/Button?node-id=1-2",
-  outputFormat: "react"
-})
-```
+### alchemy
 
-## Parameters
+Generate React/HTML/Storm UI code from Figma designs via the Alchemy API.
 
-| Parameter | Required | Description |
-|-----------|----------|-------------|
-| `figmaUrl` | Yes | Valid Figma URL containing the design to convert |
-| `outputFormat` | No | Output format (default: `react`) |
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `figma_url` | string | Yes | The Figma design URL to process |
+| `design_system` | string | No | Design system to use (default: `storm-ui`) |
 
-## Supported Output Formats
+### divide
 
-- `react` - TypeScript functional components with modern React patterns and hooks
-- `storm-ui` - Storm UI component library format with theming support
-- `html` - Semantic HTML5 with embedded CSS3 styling
-- `ink` - Components for Ink CLI terminal applications
-- `kata` - Amazon's internal Kata design system components
-- `polaris` - Shopify's Polaris design system components
-- `stencil` - Framework-agnostic web components
+Divide two numbers.
 
-## Best Practices
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `dividend` | number | Yes | The number to be divided |
+| `divisor` | number | Yes | The number to divide by (cannot be 0) |
 
-- Treat generated code as a starting point, not final production code
-- Replace inline styles with your project's design system tokens
-- Reuse existing components from your codebase
-- Validate the final UI against the Figma design for visual parity
-- Complex interactions may require manual implementation
+### amazon-tenure
+
+Query the Amazon tenure (in days) of a given employee.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `login` | string | Yes | Employee login/alias (8 characters or fewer) |
+
+## Prompts
+
+### amazon-employee-badge-color
+
+Determines the badge color for an Amazon employee based on their tenure.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `login` | string | Yes | Employee login/alias |
 
 ## Troubleshooting
 
@@ -74,4 +111,5 @@ figma_to_code({
 |-------|----------|
 | Authentication errors | Verify your Figma API token is correctly configured |
 | Invalid URL errors | Ensure the Figma URL is properly formatted and accessible |
-| Generation failures | Check API service availability and network connectivity |
+| Server won't start | Ensure Node.js 20+ is installed and `alchemy-mcp` is on your PATH |
+| Cline can't find node | If using `mise`, add [mise shims to PATH](https://mise.jdx.dev/ide-integration.html#adding-shims-to-path-default-shell) |

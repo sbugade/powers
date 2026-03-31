@@ -1,13 +1,13 @@
 {
   "mcpServers": {
-    "amazon-internal-mcp": {
-      "command": "npx",
-      "args": ["-y", "@anthropic-ai/amazon-internal-mcp-server"],
+    "alchemy-mcp": {
+      "command": "alchemy-mcp",
+      "args": [],
       "env": {
         "FIGMA_API_TOKEN": "${env:FIGMA_API_TOKEN}"
       },
-      "disabled": false,
-      "disabledTools": []
+      "transportType": "stdio",
+      "disabled": false
     }
   }
 }
